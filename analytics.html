@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adherence Analytics | Pill Pal</title>
+    <script src="js/session.js"></script>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            Session.require();
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        .analytics-card {
+            max-width: 900px;
+            margin: 2rem auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .stat-card p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            background: var(--muted);
+            color: white;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .risk-low {
+            background-color: var(--success);
+        }
+
+        .risk-medium {
+            background-color: var(--warning);
+            color: #fff;
+        }
+
+        .risk-high {
+            background-color: var(--danger);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card analytics-card">
+        <h2 style="color: var(--primary); text-align: center; margin-bottom: 2rem;">Adherence Insights</h2>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3 id="adherenceRate">--%</h3>
+                <p>Adherence Rate</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalDoses">0</h3>
+                <p>Total Doses</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="takenCount" style="color: var(--success);">0</h3>
+                <p>Taken</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="missedCount" style="color: var(--danger);">0</h3>
+                <p>Missed</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h4 style="color: var(--text);">Risk Level</h4>
+            <span id="riskBadge" class="risk-badge">Calculating...</span>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="adherenceChart"></canvas>
+        </div>
+
+        <a href="dashboard.html" class="btn-primary" style="display: block; width: 200px; margin: 0 auto;">Back to
+            Dashboard</a>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const logs = JSON.parse(localStorage.getItem("adherence_logs") || "[]");
+
+            // 1. Calculate Stats
+            const total = logs.length;
+            const taken = logs.filter(l => l.status === "taken").length;
+            const missed = logs.filter(l => l.status === "missed").length;
+
+            const rate = total === 0 ? 0 : Math.round((taken / total) * 100);
+            const missedRate = total === 0 ? 0 : (missed / total) * 100;
+
+            // 2. Update UI
+            document.getElementById("adherenceRate").textContent = `${rate}%`;
+            document.getElementById("totalDoses").textContent = total;
+            document.getElementById("takenCount").textContent = taken;
+            document.getElementById("missedCount").textContent = missed;
+
+            // 3. Risk Level
+            const riskBadge = document.getElementById("riskBadge");
+            if (total === 0) {
+                riskBadge.textContent = "No Data";
+                riskBadge.className = "risk-badge";
+                riskBadge.style.backgroundColor = "#ccc";
+            } else if (missedRate <= 20) {
+                riskBadge.textContent = "LOW RISK";
+                riskBadge.className = "risk-badge risk-low";
+            } else if (missedRate <= 50) {
+                riskBadge.textContent = "MEDIUM RISK";
+                riskBadge.className = "risk-badge risk-medium";
+            } else {
+                riskBadge.textContent = "HIGH RISK";
+                riskBadge.className = "risk-badge risk-high";
+            }
+
+            // 4. Chart Data (Last 7 Days)
+            const labels = [];
+            const takenData = [];
+            const missedData = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split("T")[0];
+
+                labels.push(d.toLocaleDateString('en-US', { weekday: 'short' })); // Mon, Tue...
+
+                const dayLogs = logs.filter(l => l.date === dateStr);
+                takenData.push(dayLogs.filter(l => l.status === "taken").length);
+                missedData.push(dayLogs.filter(l => l.status === "missed").length);
+            }
+
+            // 5. Render Chart
+            // 5. Render Chart
+            const ctx = document.getElementById('adherenceChart').getContext('2d');
+
+            // Check for Dark Mode to set label colors
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#e5e7eb' : '#374151';
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Taken',
+                            data: takenData,
+                            backgroundColor: '#22c55e',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Missed',
+                            data: missedData,
+                            backgroundColor: '#ef4444',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                color: textColor
+                            },
+                            grid: {
+                                color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

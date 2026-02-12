@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="js/session.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      Session.require();
+    });
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Pill Pal</title>
+  <link rel="icon" href="Assets/p.svg">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <script src="js/theme.js"></script>
+  <style>
+    /* Dashboard Specific Styles */
+    .hero-card {
+      background: var(--primary-gradient);
+      color: white;
+      padding: 2rem;
+      border-radius: 16px;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 10px 15px -3px rgba(108, 99, 255, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(5px);
+      padding: 1rem;
+      border-radius: 12px;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .risk-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: white;
+      color: var(--primary);
+    }
+
+    .risk-low {
+      color: var(--success);
+    }
+
+    .risk-medium {
+      color: var(--warning);
+    }
+
+    .risk-high {
+      color: var(--danger);
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .grid-primary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .grid-secondary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    /* Primary Cards Emphasis */
+    .grid-primary .card {
+      border-top: 4px solid var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Settings Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+      background-color: var(--card);
+      color: var(--text);
+      margin: 10% auto;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      width: 90%;
+      max-width: 500px;
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      animation: modalFadeIn 0.3s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .close {
+      color: var(--muted);
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <a href="#" class="brand">
+      <i class="fa-solid fa-pills"></i> Pill Pal
+    </a>
+    <div class="header-controls">
+      <button class="btn-secondary" id="settingsBtn" style="margin-right: 10px;"><i class="fa-solid fa-gear"></i>
+        Settings</button>
+      <button class="btn-secondary" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="welcome-text">
+      <h2>Hello, <span id="displayUsername" style="color: var(--primary);">User</span>!</h2>
+      <p>Here's your daily health overview.</p>
+    </div>
+
+    <!-- 1. Hero Adherence Card -->
+    <div class="hero-card">
+      <div class="hero-header">
+        <span class="hero-title">Medication Adherence</span>
+        <div>
+          <span class="risk-badge" id="caregiverBadge"
+            style="display:none; background: rgba(255,255,255,0.2); color: white; margin-right: 5px;">
+            <i class="fa-solid fa-user-nurse"></i> Caregiver Active
+          </span>
+          <span class="risk-badge" id="riskBadge">Calculating...</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-value" id="adherenceRate">--%</div>
+          <div class="stat-label">Adherence Rate</div>
+          <div id="streakDisplay"
+            style="font-size: 0.85rem; margin-top: 5px; color: var(--warning); font-weight: 600; opacity: 0;">🔥 0 day
+            streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="takenToday">0</div>
+          <div class="stat-label">Taken Today</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="missedWeek">0</div>
+          <div class="stat-label">Missed (7 Days)</div>
+        </div>
+      </div>
+
+      <!-- Mini Adherence Graph -->
+      <div class="chart-container" style="position: relative; height: 120px; width: 100%; margin-top: 1.5rem;">
+        <canvas id="miniAdherenceChart"></canvas>
+      </div>
+    </div>
+
+    <!-- 2. Primary Actions -->
+    <div class="section-title">Quick Actions</div>
+    <div class="grid-primary">
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-file-prescription"></i></div>
+        <h3>Add Prescription</h3>
+        <p>Upload a new prescription image or enter details manually.</p>
+        <a href="prescription-entry.html" class="card-btn">Manage Prescriptions</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-bell"></i></div>
+        <h3>My Reminders</h3>
+        <p>View your active schedule and upcoming doses.</p>
+        <a href="reminder-module/custom.html" class="card-btn">Open Reminders</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <h3>Adherence Insights</h3>
+        <p>Track your consistency and view health trends.</p>
+        <a href="analytics.html" class="card-btn">View Analytics</a>
+      </div>
+    </div>
+
+    <!-- 3. Secondary Features -->
+    <div class="section-title">Explore</div>
+    <div class="grid-secondary">
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-user-doctor"></i></div>
+        <h3>Find a Doctor</h3>
+        <p>Book an appointment with a specialist.</p>
+        <a href="consult-1.html" class="card-btn">Book Now</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+        <h3>Hospital Locator</h3>
+        <p>Find nearby hospitals and pharmacies.</p>
+        <a href="map.html" class="card-btn">Locate</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Settings</h2>
+
+      <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary);">Profile</h3>
+      <div class="form-group">
+        <label>Username</label>
+        <div id="modalUsername"
+          style="padding: 0.5rem; background: var(--bg); border-radius: 6px; color: var(--muted);">--</div>
+      </div>
+
+      <h3 style="font-size: 1.1rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary);">Caregiver Mode</h3>
+      <div class="form-group">
+        <label style="display: flex; align-items: center; cursor: pointer;">
+          <input type="checkbox" id="caregiverToggle" style="width: 18px; height: 18px; margin-right: 10px;">
+          Enable Caregiver Monitoring
+        </label>
+        <small style="color: var(--muted); display: block; margin-top: 5px;">Allows a caregiver to track your adherence
+          and receive alerts.</small>
+      </div>
+
+      <div id="caregiverInputs" style="display: none; padding-left: 1rem; border-left: 3px solid var(--primary);">
+        <div class="form-group">
+          <label>Caregiver Name</label>
+          <input type="text" id="caregiverName" class="form-control" placeholder="e.g. Dr. Smith">
+        </div>
+        <div class="form-group">
+          <label>Contact (Phone/Email)</label>
+          <input type="text" id="caregiverContact" class="form-control" placeholder="e.g. 555-0123">
+        </div>
+      </div>
+
+      <button id="saveSettingsBtn" class="btn-primary">Save Changes</button>
+    </div>
+  </div>
+
+  <footer>
+    <small>© 2025 Pill Pal. All rights reserved.</small><br>
+    <a href="money.html">Donate</a> | <a href="contact-form.html">Contact</a>
+    <script src="https://cdn.botpress.cloud/webchat/v2.2/inject.js"></script>
+    <script src="https://files.bpcontent.cloud/2025/03/15/13/20250315130250-7NM10TKK.js"></script>
+  </footer>
+
+  <script src="system-check.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // 1. Session & User Display
+        const user = Session.get();
+        if (user) {
+          document.getElementById('displayUsername').textContent = user.username.split(' ')[0];
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+          e.preventDefault();
+          Session.logout();
+        });
+
+        // 2. Settings Modal Logic
+        const modal = document.getElementById("settingsModal");
+        const btn = document.getElementById("settingsBtn");
+        const span = document.getElementsByClassName("close")[0];
+        const saveBtn = document.getElementById("saveSettingsBtn");
+        const caregiverToggle = document.getElementById("caregiverToggle");
+        const caregiverInputs = document.getElementById("caregiverInputs");
+
+        btn.onclick = function () {
+          modal.style.display = "block";
+
+          // Load Profile Info
+          const currentUser = Session.get();
+          if (currentUser) {
+            document.getElementById('modalUsername').textContent = currentUser.username;
+          }
+
+          // Load Caregiver Settings
+          const enabled = localStorage.getItem("caregiver_enabled") === "true";
+          caregiverToggle.checked = enabled;
+          caregiverInputs.style.display = enabled ? "block" : "none";
+          document.getElementById("caregiverName").value = localStorage.getItem("caregiver_name") || "";
+          document.getElementById("caregiverContact").value = localStorage.getItem("caregiver_contact") || "";
+        }
+
+        span.onclick = function () {
+          modal.style.display = "none";
+        }
+
+        window.onclick = function (event) {
+          if (event.target == modal) {
+            modal.style.display = "none";
+          }
+        }
+
+        caregiverToggle.addEventListener("change", (e) => {
+          caregiverInputs.style.display = e.target.checked ? "block" : "none";
+        });
+
+        saveBtn.onclick = function () {
+          const enabled = caregiverToggle.checked;
+          const name = document.getElementById("caregiverName").value;
+          const contact = document.getElementById("caregiverContact").value;
+
+          if (enabled && (!name || !contact)) {
+            alert("Please enter both Caregiver Name and Contact details.");
+            return;
+          }
+
+          localStorage.setItem("caregiver_enabled", enabled);
+          localStorage.setItem("caregiver_name", name);
+          localStorage.setItem("caregiver_contact", contact);
+
+          // Update Badge instantly
+          const badge = document.getElementById("caregiverBadge");
+          if (badge) badge.style.display = enabled ? "inline-block" : "none";
+
+          alert("Settings Saved Successfully!");
+          modal.style.display = "none";
+        }
+
+        // 2.5 Caregiver Mode Status (Initial Load)
+        if (localStorage.getItem("caregiver_enabled") === "true") {
+          const badge = document.getElementById("caregiverBadge");
+          if (badge) badge.style.display = "inline-block";
+        }
+
+        // 3. Adherence Stats Logic (Hero Card)
+        const logs = JSON.parse(localStorage.getItem("adherence_logs") || "[]");
+        const today = new Date().toISOString().split("T")[0];
+
+        // Calculate Stats
+        const total = logs.length;
+        const taken = logs.filter(l => l.status === "taken").length;
+        const takenToday = logs.filter(l => l.date === today && l.status === "taken").length;
+
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        const missedWeek = logs.filter(l => {
+          return l.status === "missed" && new Date(l.date) >= weekAgo;
+        }).length;
+
+        const rate = total === 0 ? 0 : Math.round((taken / total) * 100);
+        const missedRate = total === 0 ? 0 : ((logs.length - taken) / total) * 100;
+
+        // Update UI
+        const elRate = document.getElementById("adherenceRate");
+        if (elRate) elRate.textContent = `${rate}%`;
+
+        const elTaken = document.getElementById("takenToday");
+        if (elTaken) elTaken.textContent = takenToday;
+
+        const elMissed = document.getElementById("missedWeek");
+        if (elMissed) elMissed.textContent = missedWeek;
+
+        // Risk Badge
+        const riskBadge = document.getElementById("riskBadge");
+        if (riskBadge) {
+          if (total === 0) {
+            riskBadge.textContent = "No Data";
+            riskBadge.className = "risk-badge";
+            riskBadge.style.color = "var(--text-muted)";
+          } else if (missedRate <= 20) {
+            riskBadge.textContent = "Low Risk";
+            riskBadge.classList.add("risk-low");
+          } else if (missedRate <= 50) {
+            riskBadge.textContent = "Medium Risk";
+            riskBadge.classList.add("risk-medium");
+          } else {
+            riskBadge.textContent = "High Risk";
+            riskBadge.classList.add("risk-high");
+          }
+        }
+
+        // 4. Mini Adherence Graph Logic
+        if (typeof Chart === 'undefined') {
+          console.warn("Chart.js not loaded");
+          const chartContainer = document.getElementById('miniAdherenceChart')?.parentElement;
+          if (chartContainer) {
+            chartContainer.innerHTML = "<p style='text-align:center; padding-top: 40px; color:white;'>Graph Unavailable</p>";
+          }
+          return;
+        }
+
+        const ctx = document.getElementById('miniAdherenceChart').getContext('2d');
+
+        // Calculate last 7 days data & Streak
+        const chartLabels = [];
+        const chartData = [];
+        let streak = 0;
+
+        // Streak Calculation
+        const checkDate = new Date();
+        const todayStr = checkDate.toISOString().split("T")[0];
+        const todayLogs = logs.filter(l => l.date === todayStr);
+        if (todayLogs.length > 0) {
+          const todayRate = (todayLogs.filter(l => l.status === "taken").length / todayLogs.length) * 100;
+          if (todayRate >= 80) streak++;
+        }
+
+        for (let i = 1; i <= 365; i++) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dStr = d.toISOString().split("T")[0];
+          const dayLogs = logs.filter(l => l.date === dStr);
+          if (dayLogs.length === 0) break;
+          const rate = (dayLogs.filter(l => l.status === "taken").length / dayLogs.length) * 100;
+          if (rate >= 80) streak++; else break;
+        }
+
+        // Update Streak Display
+        const streakEl = document.getElementById('streakDisplay');
+        if (streakEl) {
+          if (streak > 0) {
+            streakEl.textContent = `🔥 ${streak} day streak`;
+            streakEl.style.opacity = '1';
+          } else {
+            streakEl.style.opacity = '0';
+          }
+        }
+
+        // Chart Data (Last 7 Days)
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().split("T")[0];
+          chartLabels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+          const dayLogs = logs.filter(l => l.date === dateStr);
+          const dayTotal = dayLogs.length;
+          const dayTaken = dayLogs.filter(l => l.status === "taken").length;
+          const percentage = dayTotal === 0 ? 0 : Math.round((dayTaken / dayTotal) * 100);
+          chartData.push(percentage);
+        }
+
+        // Custom Colors
+        const getChartColors = () => {
+          const isDark = document.body.classList.contains('dark-mode');
+          return {
+            borderColor: isDark ? '#a5b4fc' : 'rgba(108, 99, 255, 1)',
+            gridColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.05)',
+            labelColor: isDark ? '#e2e8f0' : '#64748b'
+          };
+        };
+
+        const getPointColor = (val) => {
+          if (val >= 80) return '#22c55e';
+          if (val >= 50) return '#eab308';
+          return '#ef4444';
+        };
+
+        let currentColors = getChartColors();
+        const pointColors = chartData.map(val => getPointColor(val));
+
+        let miniChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: chartLabels,
+            datasets: [{
+              label: 'Adherence %',
+              data: chartData,
+              borderColor: currentColors.borderColor,
+              backgroundColor: 'transparent',
+              borderWidth: 2.5,
+              tension: 0.4,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: document.body.classList.contains('dark-mode') ? '#1e293b' : '#ffffff',
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 800, easing: 'easeOutQuart' },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                enabled: true,
+                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                titleColor: '#f8fafc',
+                bodyColor: '#f8fafc',
+                padding: 10,
+                cornerRadius: 8,
+                callbacks: {
+                  title: context => context[0].label,
+                  label: context => ` ${context.parsed.y}% adherence`
+                }
+              }
+            },
+            scales: {
+              x: {
+                display: true,
+                grid: { display: false },
+                ticks: {
+                  color: currentColors.labelColor,
+                  font: { size: 11, family: "'Poppins', sans-serif" }
+                },
+                border: { display: false }
+              },
+              y: {
+                display: false,
+                min: 0,
+                max: 105,
+                grid: { display: false }
+              }
+            }
+          }
+        });
+
+        // Update chart when theme changes
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) {
+          themeToggle.addEventListener('click', () => {
+            setTimeout(() => {
+              const newColors = getChartColors();
+              const isDark = document.body.classList.contains('dark-mode');
+
+              if (miniChart && miniChart.data) {
+                miniChart.data.datasets[0].borderColor = newColors.borderColor;
+                miniChart.data.datasets[0].pointBorderColor = isDark ? '#1e293b' : '#ffffff';
+                miniChart.options.scales.x.ticks.color = newColors.labelColor;
+                miniChart.update();
+              }
+            }, 50);
+          });
+        }
+
+      } catch (err) {
+        console.error("Dashboard Error:", err);
+        alert("An error occurred loading the dashboard: " + err.message);
+      }
+    });</script>
+</body>
+
+</html>

@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pill Pal</title>
+    <meta name="description"
+        content="Pill Pal - Empowering medication with AI-powered reminders, prescriptions, and doctor appointments. Find nearby hospitals and donate for better healthcare.">
+    <meta name="keywords"
+        content="Pill Pal, medication reminder, AI medicine recommendation, doctor appointment, health app, hospital locator, donate healthcare">
+    <meta name="author" content="Pill Pal Team">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Pill Pal - Your AI Health Companion">
+    <meta property="og:description"
+        content="Empowering medication with AI. Set reminders, get recommendations, book appointments and support healthcare.">
+    <meta property="og:image" content="https://yourwebsite.com/Assets/p.svg">
+    <meta property="og:url" content="https://yourwebsite.com">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" href="Assets/p.svg">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="js/theme.js"></script>
+    <style>
+        /* Theme Toggle Position for Index */
+        #themeToggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            margin-left: 15px;
+            color: inherit;
+            position: relative;
+            z-index: 1000;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap');
+        @import url("https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&family=Poppins:wght@300;400;500;600;700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+        html {
+            scroll-behavior: smooth;
+
+            ::-webkit-scrollbar {
+                width: 10px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: #000000;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: #ffffff;
+                border: 1px solid #282828;
+                height: 1.5rem;
+            }
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            background-color: var(--bg);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Override specific sections for Dark Mode compatibility */
+        .section {
+            padding: 30px 20px;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        .service,
+        .service-ai,
+        .testimonial {
+            background-color: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .service h3,
+        .service-ai h3,
+        .testimonial p {
+            color: var(--text);
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        p {
+            color: var(--text);
+        }
+
+        /* Fix Hero text color in Dark Mode if needed, though it has background image */
+        .hero h1 {
+            color: black;
+            /* Keep black on the image? Or make it white with shadow? */
+        }
+
+        .main {
+            background: url('Assets/hero-image.jpg');
+            background-repeat: no-repeat;
+            background-size: cover;
+            height: 100vh;
+            border: none;
+            background-position: center;
+            position: relative;
+            /* Enabled for overlay */
+        }
+
+        header {
+            background-color: transparent;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-logo {
+            font-size: 2rem;
+            font-family: 'Raleway', sans-serif;
+            font-weight: bold;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+        }
+
+        nav ul li {
+            margin-left: 25px;
+        }
+
+        nav a {
+            text-decoration: none;
+            font-size: 1.5rem;
+            font-family: 'Raleway', sans-serif;
+            transition: all 0.5s;
+            font-weight: 600;
+
+            padding: 0.5rem;
+            border-radius: 5px;
+        }
+
+
+        nav ul li a:hover {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .button-sign {
+            background: none;
+            font-size: 1.3rem;
+            border: 2px solid var(--text);
+            color: var(--text);
+            font-family: 'Raleway', sans-serif;
+            padding: 10px 10px;
+            border-radius: 5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .button-sign:hover {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Hero Section with Dark Mode Overlay Support */
+        .hero {
+            background-size: cover;
+            background-position: center;
+            height: 45vh;
+            text-align: center;
+            padding: 150px 20px;
+            animation: float linear 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Gradient overlay for better text readability and dark mode dimming */
+        .main::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            /* Light mode overlay */
+            pointer-events: none;
+            z-index: 0;
+            transition: background 0.3s;
+        }
+
+        body.dark-mode .main::before {
+            background: rgba(0, 0, 0, 0.7);
+            /* Dark mode overlay */
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 25px;
+            color: #000;
+            /* Default for light mode image */
+            position: relative;
+            animation: float linear 1s;
+        }
+
+        body.dark-mode .hero h1 {
+            color: #fff;
+            /* White text on dark overlay */
+        }
+
+        .hero p {
+            animation: fade linear 0.3s;
+            font-size: 1.5em;
+            margin-bottom: 40px;
+            color: #000;
+            position: relative;
+            font-weight: 500;
+        }
+
+        body.dark-mode .hero p {
+            color: #e5e7eb;
+        }
+
+        .btn {
+            border: 2px solid var(--text);
+            color: var(--text);
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color linear 0.3s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .section {
+            padding: 30px 20px;
+        }
+
+        a {
+            color: var(--primary);
+        }
+
+        .section h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            color: var(--text);
+        }
+
+        .services {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .service {
+            width: 320px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            animation: left linear;
+            animation-timeline: view();
+            animation-range: entry 0 cover 25%;
+            background: var(--card);
+        }
+
+        .service-ai {
+            width: 320px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            animation: right linear;
+            animation-timeline: view();
+            animation-range: entry 0 cover 25%;
+            overflow-y: hidden;
+            background: var(--card);
+        }
+
+        .service:hover,
+        .service-ai:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        footer {
+            background-color: var(--card);
+            color: var(--text);
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .section p,
+        .section h4,
+        .section h3 {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        .login-signup {
+            display: flex;
+        }
+
+
+
+        @keyframes left {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes right {
+            from {
+                transform: translateX(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes scroll {
+            from {
+                scale: 0.5;
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+                scale: 1;
+            }
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .hide-desktop {
+            background: none;
+            border: none;
+        }
+
+        #menu-toggle {
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .testimonials {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .testimonial {
+            max-width: 260px;
+            padding: 30px;
+            border: 1px solid #eee;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            animation: appear linear;
+            animation-timeline: view();
+            animation-range: entry 0 cover 50%;
+        }
+
+        .testimonial:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 10px #6a6a6a;
+        }
+
+        .ai-courses {
+            color: aqua;
+        }
+
+
+        @keyframes float {
+            0% {
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fade {
+            0% {
+                font-size: 0;
+            }
+
+            50% {
+                font-size: 0.65em;
+            }
+
+            100% {
+                font-size: 1.3em;
+            }
+        }
+
+        @media (min-width:768px) {
+            .hide-desktop {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                display: block;
+                gap: 0.2rem;
+                align-items: flex-end;
+            }
+
+            .main {
+                min-height: 70vh;
+            }
+
+            .hide-mobile {
+                display: none;
+            }
+
+            .header-logo {
+                display: inline;
+            }
+
+            .header-logo .hide-desktop {
+                margin-right: auto;
+            }
+
+            nav {
+                display: inline;
+            }
+
+            #hide-mobile {
+                display: none;
+            }
+
+            nav ul {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-evenly;
+                display: none;
+                margin-top: 10px;
+            }
+
+            nav ul li {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+
+            .hero {
+                padding: 150px 20px;
+            }
+
+            .hero h1 {
+                font-size: 2.5em;
+            }
+
+            .services {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .service,
+            .service-ai,
+            .price {
+                width: 84%;
+            }
+
+            .login-signup {
+                margin-top: 10px;
+            }
+        }
+
+        /* --- ANIMATION ENHANCEMENTS --- */
+
+        /* Step 7: Scroll Progress Bar */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: var(--primary-gradient);
+            z-index: 9999;
+            transition: width 0.1s ease-out;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Step 2: Reveal on Scroll */
+        .reveal-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.5, 0, 0, 1), transform 0.8s cubic-bezier(0.5, 0, 0, 1);
+            will-change: opacity, transform;
+        }
+
+        .reveal-section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Step 3: Hero Entrance */
+        .hero {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1,
+        .hero p,
+        .hero .button-sign {
+            opacity: 0;
+            animation: heroFadeUp 1s cubic-bezier(0.5, 0, 0, 1) forwards;
+        }
+
+        .hero h1 {
+            animation-delay: 0.2s;
+        }
+
+        .hero p {
+            animation-delay: 0.4s;
+        }
+
+        .hero .button-sign {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes heroFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Step 4: Card Hover Premium Feel */
+        .service,
+        .service-ai,
+        .testimonial {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .service:hover,
+        .service-ai:hover,
+        .testimonial:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: var(--primary);
+        }
+
+        /* Step 6: Button Micro-animations */
+        .btn,
+        .button-sign {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover,
+        .button-sign:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(108, 99, 255, 0.3);
+            /* using generic primary color shadow */
+        }
+
+        .btn:active,
+        .button-sign:active {
+            transform: scale(0.98);
+        }
+
+        /* Step 8: Prefers Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            ::before,
+            ::after {
+                animation-duration: 0.01s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01s !important;
+                scroll-behavior: auto !important;
+            }
+
+            .reveal-section {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Step 7: Progress Bar Element -->
+    <div id="scroll-progress"></div>
+    <div class='main'>
+        <header>
+            <div class="header-logo"><button class="hide-desktop" id="menu-toggle"
+                    style="font-size: 2rem; color: #000000;">☰</button> Pill Pal </div>
+            <nav>
+                <ul>
+                    <li><a href="#our-ai">AI Services</a></li>
+                    <li><a href="#donate">Donate</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li class="hide-desktop"><a href="signup.html" class="button-sign">Signup/Login</a></li>
+                </ul>
+            </nav>
+            <a href="signup.html" class="button-sign" id="hide-mobile">Signup/Login</a>
+        </header>
+
+        <section class="hero">
+            <h1>Technology meets Medication!</h1>
+            <p>Empowering Medication with AI-Powered Services</p>
+            <a href="login.html" class="button-sign">Get Started</a>
+        </section>
+    </div>
+
+    <section id="our-ai" class="section">
+        <h2 style="animation: float linear 1s; animation-timeline: view();">Services</h2>
+        <div class="services">
+            <div class="service-ai">
+                <img src="Assets/remainder.svg" alt="remainder">
+                <h3>Medication Remainder</h3>
+                <p>Never miss a dose! Pill-Pal syncs with Calendar to send you timely reminders for taking your
+                    medication.</p>
+            </div>
+            <div class="service-ai">
+                <img src="Assets/chat.svg" alt="chat">
+                <h3>AI Medicine Recommendations</h3>
+                <p>Not sure what medicine to take? Our AI chatbot suggests common medicines based on your symptoms and
+                    advises when to consult a doctor.</p>
+            </div>
+            <div class="service-ai">
+                <img src="Assets/user.svg" alt="users">
+                <h3>Doctor Appointment</h3>
+                <p>Our Doctor Appointment Booking Service provides a hassle-free way to connect with certified
+                    healthcare professionals for in-person consultations.</p>
+            </div>
+            <div class="service-ai">
+                <img src="Assets/prescription.svg" alt="prescriptions">
+                <h3>Prescription Management</h3>
+                <p>Keep all your prescriptions and health records in one place. Pill-Pal allows you to store and access
+                    your medical history anytime, anywhere.</p>
+            </div>
+            <div class="service-ai">
+                <img src="Assets/rupee-2.svg" alt="donate">
+                <h3>Donate Service</h3>
+                <p>Support healthcare for those in need. Your donations help us provide free telemedicine services and
+                    AI-driven healthcare solutions to underserved communities.</p>
+            </div>
+            <div class="service-ai">
+                <img src="Assets/locator.svg" alt="locator">
+                <h3>Nearest Hospital Locator</h3>
+                <p>Our Nearest Hospital Locator helps you find hospitals, clinics, and emergency care centers based on
+                    your current location. We'll provide a list of the closest medical facilities</p>
+            </div>
+        </div>
+    </section>
+    <section id="donate" class="section">
+        <h2 style="animation: float linear 1s;animation-timeline: view();">Donate</h2>
+        <div class="services">
+            <div class="service">
+                <img src="Assets/rupee.svg" alt="donate">
+                <h3>Donate for Good</h3>
+                <p>Your support can make a real difference in someone’s life. Whether it's a small donation or a
+                    recurring contribution, you are helping us build a healthier world.</p>
+                <a href="money.html" class="btn">Donate Now!</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="section">
+        <h2 style="text-align: center;">What Our Patients Say</h2>
+        <div class="testimonials">
+            <div class="testimonials">
+                <div class="testimonial">
+                    <p>"Exceptional medical service! The doctors took the time to listen and provide thorough
+                        explanations. Highly recommended!"— <b>Priya S</b></p>
+                </div>
+                <div class="testimonial">
+                    <p>"Prompt emergency care saved my father’s life. The staff was professional, efficient, and
+                        compassionate."— <b>Ananya R</b></p>
+                </div>
+                <div class="testimonial">
+                    <p>"I was down with a fever and didn’t know what medicine to take. The AI chatbot quickly
+                        recommended medicines. Super useful!"— <b>Sanya</b></p>
+                </div>
+                <div class="testimonial">
+                    <p>"I set up Pill-Pal for my parents, and they now receive reminders without any confusion. It’s so
+                        easy to use!"— <b>Priya Menon</b></p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <h2>About Us</h2>
+        <p>
+            Your <b>Smart AI-Powered Health Companion</b>
+            <br><br>
+            Pill-Pal is a revolutionary AI-driven medication reminder and telemedicine platform designed to make
+            healthcare more accessible, organized, and stress-free. Whether you need timely medication alerts,
+            AI-powered medicine recommendations, or instant access to telemedicine services, Pill-Pal has you covered.
+            <br><br>
+            <b>Why Choose Pill-Pal?</b>
+            <br><br>
+        <p>
+            1. <b>Never Miss a Dose Again</b> – Integrates with Google Calendar to remind you when to take your
+            medicines.<br>
+            2. <b>Smart AI Recommendations</b> – Our AI chatbot helps you find the right medicine for common health
+            concerns.<br>
+            3. <b>Instant Telemedicine Access</b> – Connect with qualified doctors online for consultations from the
+            comfort of your home.<br>
+            4. <b>User-Friendly & Secure</b> – Designed for all age groups with easy-to-use features and secure data
+            handling.<br>
+        </p>
+        <br><br></p>
+        <p>
+            Stay healthy, stay on time, with Pill-Pal!</p>
+        <br>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Pill Pal - All rights reserved.</p>
+        <a style="color: #eee;" href="money.html" target="_blank">Donate</a> |
+        <a style="color: #eee;" href="contact-form.html" target="_blank">Contact</a>
+    </footer>
+    <button id="scrollUpBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+        style="display:none;position:fixed;bottom:20px;right:20px;z-index:99;border:none;background:#000;color:#fff;cursor:pointer;padding:10px 15px;border-radius:50%;font-size:1.2rem;transition:opacity 0.3s;">↑</button>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const menuToggle = document.querySelector("#menu-toggle");
+            const navbar = document.querySelector("nav ul");
+            const navLinks = navbar.querySelectorAll("li a");
+
+            // Mobile Menu Logic
+            if (window.innerWidth < 767) {
+                navbar.style.display = "none";
+
+                menuToggle.addEventListener("click", () => {
+                    if (navbar.style.display === "none" || navbar.style.display === "") {
+                        navbar.style.display = "block";
+                    } else {
+                        navbar.style.display = "none";
+                    }
+                });
+                navLinks.forEach(link => {
+                    link.addEventListener("click", () => {
+                        navbar.style.display = "none";
+                    });
+                });
+            }
+
+            // --- ANIMATION LOGIC ---
+
+            // 1. Scroll Progress Bar
+            const progressBar = document.getElementById("scroll-progress");
+            const updateProgress = () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercent = (scrollTop / docHeight) * 100;
+                if (progressBar) progressBar.style.width = `${scrollPercent}%`;
+            };
+
+            // 2. Parallax Background
+            const heroSection = document.querySelector('.main');
+            const updateParallax = () => {
+                if (heroSection && window.innerWidth > 768) {
+                    const scrolled = window.scrollY;
+                    // Slower movement for background
+                    heroSection.style.backgroundPositionY = `${scrolled * 0.5}px`;
+                }
+            };
+
+            // Optimized Scroll Listener
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        updateProgress();
+                        updateParallax();
+
+                        // Scroll Top Button logic
+                        var scrollBtn = document.getElementById("scrollUpBtn");
+                        if (scrollBtn) {
+                            if (document.documentElement.scrollTop > 200) {
+                                scrollBtn.style.display = 'block';
+                            } else {
+                                scrollBtn.style.display = 'none';
+                            }
+                        }
+
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+
+            // 3. Section Reveal with IntersectionObserver
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const sectionObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target); // Reveal only once
+                    }
+                });
+            }, observerOptions);
+
+            const sections = document.querySelectorAll('.section, footer');
+            sections.forEach(section => {
+                section.classList.add('reveal-section');
+                sectionObserver.observe(section);
+            });
+
+            // Hero Image Scale Animation on Load
+            if (heroSection) {
+                // We can use a simple class toggle or CSS animation
+                // The text already animates via CSS.
+                // Let's ensure the background starts slightly zoomed out if possible, 
+                // but background-size is cover. 
+                // We can't easily animate background-size performantly.
+                // So we will stick to the text animations which are already added in CSS.
+            }
+        });
+    </script>
+    <script src="https://cdn.botpress.cloud/webchat/v2.2/inject.js"></script>
+    <script src="https://files.bpcontent.cloud/2025/03/16/04/20250316043940-T1FKQRWR.js"></script>
+
+</body>
+
+</html>

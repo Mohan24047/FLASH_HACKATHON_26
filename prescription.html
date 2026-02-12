@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual Prescription | Pill Pal</title>
+  <script src="js/session.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      Session.require();
+    });
+  </script>
+  <link rel="stylesheet" href="css/theme.css">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <style>
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .form-card {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .form-card h2 {
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    #successMsg {
+      display: none;
+      color: var(--success);
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card form-card">
+    <h2>Manual Entry</h2>
+
+    <form id="reminderForm">
+      <div class="input-group">
+        <label for="medName">Medicine Name</label>
+        <input type="text" id="medName" placeholder="e.g. Paracetamol" required>
+      </div>
+
+      <div class="input-group">
+        <label for="medTime">Time</label>
+        <input type="time" id="medTime" required>
+      </div>
+
+      <button type="submit" class="btn-primary w-100">Save Reminder</button>
+    </form>
+
+    <div id="successMsg">
+      <i class="fa fa-check-circle"></i> Reminder Saved!
+    </div>
+
+    <a href="reminder-module/custom.html" class="btn" id="viewRemindersBtn"
+      style="display: none; background-color: var(--success); color: white; margin-top: 1rem;">
+      View Reminders
+    </a>
+
+    <a href="prescription-entry.html" class="text-center"
+      style="display: block; margin-top: 1.5rem; color: var(--muted);">Back</a>
+  </div>
+
+  <script src="prescription.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Prescription | Pill Pal</title>
+    <script src="js/session.js"></script>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            Session.require();
+        });
+    </script>
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        .upload-card {
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin: 1.5rem 0;
+            background-color: rgba(108, 99, 255, 0.05);
+            cursor: pointer;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .upload-area:hover {
+            background-color: rgba(108, 99, 255, 0.1);
+        }
+
+        .preview-container {
+            margin-top: 15px;
+            display: none;
+        }
+
+        #preview-img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        #preview-area {
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .med-item {
+            background: var(--bg);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 5px solid var(--primary);
+            animation: fadeIn 0.5s ease-in;
+            text-align: left;
+        }
+
+        .success-msg {
+            color: var(--success);
+            text-align: center;
+            font-weight: 600;
+            margin-top: 1rem;
+            display: none;
+            font-size: 1.1rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Layout specific */
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <a href="dashboard.html" class="brand">
+            <i class="fa fa-heartbeat"></i> Pill Pal
+        </a>
+        <div class="header-controls">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle Dark Mode">🌙</button>
+        </div>
+    </header>
+
+    <div class="container upload-card">
+        <div class="card">
+            <h2 style="color: var(--primary); text-align: center;">Scan Prescription</h2>
+            <p style="text-align: center; color: var(--muted);">Upload your prescription to automatically generate
+                reminders.</p>
+
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <i class="fa fa-cloud-upload fa-3x" style="color: var(--primary);"></i>
+                <p>Click to upload image</p>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+
+                <div class="preview-container" id="previewContainer">
+                    <img id="preview-img" src="" alt="Prescription Preview">
+                </div>
+            </div>
+            <p id="fileName" style="text-align: center; font-style: italic; color: var(--muted);"></p>
+
+            <button class="btn-primary w-100" id="generateBtn" disabled>Generate Smart Schedule</button>
+
+            <div id="loading" style="display:none; text-align: center; margin-top: 20px;">
+                <i class="fa fa-spinner fa-spin fa-2x" style="color: var(--primary);"></i>
+                <p>Scanning prescription...</p>
+            </div>
+
+            <div id="preview-area">
+                <h3>Extracted Medicines:</h3>
+                <div id="med-list"></div>
+            </div>
+
+            <div id="successMsg" class="success-msg">
+                <i class="fa fa-check-circle"></i> Reminders added to your calendar!
+            </div>
+
+            <a href="reminder-module/custom.html" class="btn" id="goRemindersBtn"
+                style="display: none; background-color: var(--success); color: white; margin-top: 1rem;">
+                Go to Reminders
+            </a>
+
+            <a href="prescription-entry.html" class="btn-secondary w-100 text-center"
+                style="margin-top: 1rem; background: transparent; color: var(--text);">Back</a>
+        </div>
+    </div>
+
+    <script>
+        // 1. Mock OCR Data
+        function mockExtractPrescription() {
+            return [
+                { name: "Paracetamol", times: ["morning", "night"] },
+                { name: "Amoxicillin", times: ["afternoon"] }
+            ];
+        }
+
+        // 2. Logic to Save Reminders
+        function createRemindersFromPrescription(meds) {
+            // Fetch existing
+            let reminders = JSON.parse(localStorage.getItem("reminders") || "[]");
+
+            const timeMap = {
+                "morning": "08:00",
+                "afternoon": "14:00",
+                "night": "20:00"
+            };
+
+            meds.forEach(med => {
+                med.times.forEach(timeLabel => {
+                    let timeVal = timeMap[timeLabel] || "12:00";
+                    reminders.push({
+                        id: Date.now() + Math.random(),
+                        name: med.name,
+                        time: timeVal,
+                        taken: false,
+                    });
+                });
+            });
+
+            localStorage.setItem("reminders", JSON.stringify(reminders));
+        }
+
+        // 3. UI Interactions
+        const fileInput = document.getElementById('fileInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImg = document.getElementById('preview-img');
+        const fileNameDisplay = document.getElementById('fileName');
+
+        fileInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Show file name
+                fileNameDisplay.textContent = file.name;
+
+                // Enable button
+                generateBtn.disabled = false;
+                generateBtn.textContent = "Generate Smart Schedule";
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                generateBtn.disabled = true;
+                previewContainer.style.display = 'none';
+                fileNameDisplay.textContent = "";
+            }
+        });
+
+        generateBtn.addEventListener('click', function () {
+            // Safety check
+            if (fileInput.files.length === 0) {
+                alert("Please upload prediction first");
+                return;
+            }
+
+            // 1. Loading State
+            this.disabled = true;
+            this.textContent = "Scanning..."; // kept concise
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('preview-area').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'none';
+
+            // 2. Simulated Delay (1.5s)
+            setTimeout(() => {
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                this.style.display = 'none'; // Remove button after scanning
+
+                // Perform "Scan"
+                const meds = mockExtractPrescription();
+
+                // Display results
+                const list = document.getElementById('med-list');
+                list.innerHTML = '';
+                meds.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'med-item';
+                    div.innerHTML = `<strong>${m.name}</strong> <br> <small>${m.times.join(', ')}</small>`;
+                    list.appendChild(div);
+                });
+                document.getElementById('preview-area').style.display = 'block';
+
+                // Save
+                createRemindersFromPrescription(meds);
+
+                // Success
+                document.getElementById('successMsg').style.display = 'block';
+                document.getElementById('goRemindersBtn').style.display = 'block';
+
+            }, 1500);
+        });
+    </script>
+</body>
+
+</html>
